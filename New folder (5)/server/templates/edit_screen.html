@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>✏️ Edit Screen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #495057, #000);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .form-select option{
+      color: black;
+    }
+
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.08);
+      padding: 40px 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    .form-control, .form-select {
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #ddd;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      box-shadow: none;
+      outline: 2px solid #ffffffaa;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+      border: none;
+      font-weight: 500;
+      padding: 10px;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(150, 201, 61, 0.4);
+    }
+
+    .btn-secondary {
+      border: 1px solid #ffffff66;
+      background-color: transparent;
+      color: #fff;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ffffff22;
+    }
+
+    .alert {
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>✏️ Edit Screen</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-info text-white bg-info bg-opacity-25 border border-info">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="mb-4">
+        <label for="old_screen_name" class="form-label">Select Screen to Edit</label>
+        <select name="old_screen_name" class="form-select" required>
+          <option disabled selected value="">-- Choose a Screen --</option>
+          {% for screen in screens %}
+            <option value="{{ screen[0] }}">{{ screen[0] }} ({{ screen[1] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="new_screen_name" class="form-label">New Screen Name</label>
+        <input type="text" name="new_screen_name" class="form-control" placeholder="Enter new name" required>
+      </div>
+
+      <div class="mb-4">
+        <label for="new_screen_ip" class="form-label">New Screen IP</label>
+        <input type="text" name="new_screen_ip" class="form-control" placeholder="e.g., 192.168.0.101" required>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary w-100">✅ Update Screen</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary w-100">🔙 Cancel</a>
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>

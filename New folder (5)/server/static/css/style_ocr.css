@@ -1,0 +1,279 @@
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Fira+Code&display=swap');
+
+/* === Root Variables for easy theming === */
+:root {
+    --primary-color: #4A90E2; /* A modern, friendly blue */
+    --primary-hover: #357ABD;
+    --secondary-color: #F5A623; /* A warm orange for secondary actions */
+    --secondary-hover: #D48F1E;
+    --background-color: #f0f2f5;
+    --container-bg: #ffffff;
+    --text-color: #3D4A5C;
+    --heading-color: #1F2937;
+    --border-color: #e5e7eb;
+    --shadow-color: rgba(0, 0, 0, 0.08);
+}
+
+/* === General Body Styles === */
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--background-color);
+    background-image: linear-gradient(135deg, #f0f2f5 0%, #e6e9ed 100%);
+    color: var(--text-color);
+    margin: 0;
+    padding: 30px;
+    line-height: 1.6;
+    font-size: 16px;
+}
+
+/* === Main Container Styling === */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: var(--container-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px var(--shadow-color);
+    border: 1px solid var(--border-color);
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+.container:hover {
+    box-shadow: 0 20px 30px -10px var(--shadow-color);
+}
+
+/* === Typography === */
+h1 {
+    color: var(--heading-color);
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-color);
+    text-align: center;
+    letter-spacing: -0.5px;
+}
+
+h2, h3 {
+    color: var(--heading-color);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    margin-top: 30px;
+}
+
+p {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #6b7280;
+    font-size: 1.1em;
+}
+
+/* === Controls Section === */
+.controls {
+    margin-bottom: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: #f9fafb;
+    border-radius: 8px;
+    border: 1px dashed var(--border-color);
+}
+
+/* Custom File Uploader Style */
+input[type="file"] {
+    display: none; /* Hide the default input */
+}
+.custom-file-upload {
+    display: inline-block;
+    background: white;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+.custom-file-upload:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* General Button Styles */
+button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+button:disabled {
+    background-color: #ccc;
+    color: #666;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#export-btn {
+    background-color: var(--secondary-color);
+    /* position: fixed; */
+}
+#export-btn:hover {
+    background-color: var(--secondary-hover);
+}
+
+#cancel-btn {
+    background-color: #dc3545;
+}
+
+#submit-btn {
+    background-color: #28a745;
+}
+
+/* === Loader & Spinner === */
+#loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-size: 1.2em;
+    color: var(--primary-color);
+    font-weight: 500;
+    gap: 15px;
+}
+.spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(74, 144, 226, 0.3);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* === Image Container === */
+#image-container {
+    margin-top: 20px;
+    border: 2px dashed var(--border-color);
+    padding: 20px;
+    min-height: 200px;
+    background-color: #fdfdfd;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Align to the top */
+    flex-wrap: wrap; /* Wrap images to the next line */
+    gap: 20px; /* Add some space between images */
+    transition: border-color 0.3s ease;
+}
+#image-container:empty::before {
+    content: 'Your Document Preview Will Appear Here';
+    color: #9ca3af;
+    font-size: 1.1em;
+    text-align: center;
+}
+#image-container:not(:empty) {
+   border-style: solid;
+   padding: 10px;
+}
+
+.image-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.image-wrapper img {
+    display: block;
+    max-width: 100%;
+    user-select: none;
+}
+
+/* === Results Section === */
+#results-container {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+#audio-player-container {
+    margin-bottom: 20px;
+}
+
+#ocr-output, #json-output {
+    background-color: #2d3748; /* Dark background for code/text blocks */
+    color: #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: 'Fira Code', 'Courier New', monospace; /* Using a modern mono font */
+    font-size: 14px;
+    border: 1px solid #4a5568;
+}
+
+/* === Utility === */
+.hidden {
+    display: none !important; /* Use important to ensure override */
+}
+
+/* ========================================================= */
+/* === LABEL RELATED CSS - UNCHANGED AS REQUESTED        === */
+/* ========================================================= */
+
+.selection-box {
+    position: absolute;
+    border: 2px dashed #ff0000;
+    background-color: rgba(255, 0, 0, 0.2);
+    box-sizing: border-box; 
+    pointer-events: none; 
+}
+
+.annotation-box {
+    position: absolute;
+    border: 2px solid #007bff;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.annotation-label {
+    position: absolute;
+    top: -22px; 
+    left: 0;
+    background-color: #007bff;
+    color: white;
+    padding: 2px 6px;
+    font-size: 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+}

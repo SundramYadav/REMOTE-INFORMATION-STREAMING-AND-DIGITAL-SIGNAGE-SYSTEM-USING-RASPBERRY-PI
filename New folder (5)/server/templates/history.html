@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Upload History{% endblock %}
+
+{% block head %}
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #f16821; /* Vibrant Orange */
+            --dark-blue: #1a2a48; /* Dark Blue */
+            --light-gray: #f7f7f7;
+            --white: #fff;
+            --text-color: #333;
+            --border-radius: 15px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+        }
+
+        .history-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .history-header h2 {
+            font-weight: 700;
+            color: var(--dark-blue);
+        }
+
+        .filter-form {
+            background-color: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 3rem;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .history-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            background-color: #f8f9fa;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item strong {
+            color: var(--dark-blue);
+        }
+
+        .btn-delete {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-delete:hover {
+            background-color: #d9570c;
+            color: var(--white);
+        }
+
+        .badge {
+            font-size: 0.9rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="history-header">
+    <h2>Upload History</h2>
+    <p class="text-muted">Review and manage your past uploads</p>
+</div>
+
+<div class="filter-form">
+    <form method="GET" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <select name="screen" class="form-select form-select-lg">
+                <option value="">Filter by Screen</option>
+                {% for s in screens %}
+                    <option value="{{ s[0] }}" {% if selected_screen == s[0] %}selected{% endif %}>
+                        {{ s[0] }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary btn-lg">Apply</button>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="history-grid">
+    {% for row in data %}
+    <div class="history-card">
+        <div class="card-header">
+            <span>ID: {{ row.id }}</span>
+            {% if row.allow_delete %}
+                <span class="badge bg-success">Active</span>
+            {% else %}
+                <span class="badge bg-secondary">Expired</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="info-item">
+                <strong>Original File:</strong>
+                <span>
+                    {{ row.filename }}
+                    {% if row.filename %}
+                    <a href="{{ url_for('download_file', filename=row.filename) }}" class="ms-2"><i class="fas fa-download"></i></a>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-item">
+                <strong>Processed PDF:</strong>
+                <span>
+                    {% if row.pdffile %}
+                        {{ row.pdffile }}
+                        <a href="{{ url_for('download_file', filename=row.pdffile) }}" class="ms-2"><i class="fas fa-download"></i></a>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-item">
+                <strong>Start:</strong>
+                <span>{{ row.start }}</span>
+            </div>
+            <div class="info-item">
+                <strong>End:</strong>
+                <span>{{ row.end }}</span>
+            </div>
+            <div class="info-item">
+                <strong>Screens:</strong>
+                <span>{{ row.screens }}</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="/delete/{{ row.id }}" class="btn btn-delete">Delete</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info text-center p-5">
+            <h3>No History Data Found</h3>
+            <p>There are no upload records to display. Try adjusting your filters or uploading a new file.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

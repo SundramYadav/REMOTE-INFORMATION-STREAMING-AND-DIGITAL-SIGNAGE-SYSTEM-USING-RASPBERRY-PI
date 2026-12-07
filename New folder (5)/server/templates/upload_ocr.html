@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Document Annotator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style_ocr.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-transform: uppercase;">Choose Target Area for Reading</h1>
+        
+        <input type="hidden" id="upload_file" name="upload_file" value='{{ filename | tojson }}'>
+        <input type="hidden" id="session-id-input" value="{{ session_id }}">
+
+        <form id="upload_ocr_form" action='upload_ocr' method="post">
+            <input type="hidden" id="session_id" name="session_id"  value="{{ session_id }}">
+            <input type="hidden" id="start" name='start' value="{{ start }}">
+            <input type="hidden" id="end" name="end" value="{{ end }}">
+            <input type="hidden" id="interval" name="interval" value="{{ interval }}">
+            <input type="hidden" id="ocr" name="ocr" value="{{ ocr }}">
+            <input type="hidden" id="filename" name="filename" value="{{ filepath }}">
+            <input type="hidden" name="filepath" id="filepath" value="">
+            <input type="hidden" name="screens_list" id="screens_list" value="{{ screens_list }}">
+        </form>
+
+        <div class="controls">
+            <button id="reset-btn">Reset Selected Area</button>
+            <button id="submit-btn" disabled>Submit</button>
+            <button id="cancel-btn">Cancel</button>
+        </div>
+
+        <div id="loader" class="hidden">
+            <div class="spinner"></div>
+            Processing... Please wait.
+        </div>
+
+        <div id="image-container">
+        </div>
+
+        <pre id="json-output" style="display:none">No data labeled yet.</pre>
+    </div>
+
+    <script src="{{ url_for('static', filename='script_ocr.js') }}"></script>
+</body>
+</html>

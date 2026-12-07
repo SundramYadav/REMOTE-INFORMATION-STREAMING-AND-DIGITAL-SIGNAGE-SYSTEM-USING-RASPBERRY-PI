@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🗑️ Remove Screen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #495057, #000);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.08);
+      padding: 40px 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .form-select option{
+      color: black;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 600;
+      color: #ff4d4f;
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #ddd;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      box-shadow: none;
+      outline: 2px solid #ffffffaa;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger {
+      background: linear-gradient(to right, #ff4e50, #f9d423);
+      border: none;
+      font-weight: 500;
+      padding: 10px;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(249, 212, 35, 0.4);
+    }
+
+    .btn-secondary {
+      border: 1px solid #ffffff66;
+      background-color: transparent;
+      color: #fff;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ffffff22;
+    }
+
+    .alert {
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>🗑️ Remove Screen</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-info text-white bg-info bg-opacity-25 border border-info">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="mb-4">
+        <label for="screen_name" class="form-label">Select Screen to Remove</label>
+        <select name="screen_name" class="form-select" required>
+          <option disabled selected value="">-- Select a Screen --</option>
+          {% for screen in screens %}
+          <option value="{{ screen[0] }}">{{ screen[0] }} ({{ screen[1] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-danger w-100">🗑️ Remove Screen</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary w-100">🔙 Cancel</a>
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>

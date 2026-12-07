@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Content</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .upload-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            animation: fadeIn 0.6s ease-in-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .upload-area.drag-over {
+            background-color: #f8f9fa;
+            border-color: #0d6efd;
+        }
+
+        .upload-area .icon {
+            font-size: 48px;
+            color: #0d6efd;
+            margin-bottom: 20px;
+        }
+
+        .upload-area h5 {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .upload-area p {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+
+        .file-list {
+            margin-top: 30px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .file-item .file-icon {
+            font-size: 24px;
+            color: #0d6efd;
+            margin-right: 15px;
+        }
+
+        .file-item .file-details {
+            flex-grow: 1;
+        }
+
+        .file-item .file-name {
+            font-weight: 500;
+            color: #343a40;
+        }
+
+        .file-item .file-size {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .file-item .progress {
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .file-item .actions {
+            font-size: 20px;
+            color: #6c757d;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        
+        .file-item .actions .delete-btn:hover {
+            color: #dc3545;
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            width: 100%;
+            font-size: 16px;
+            padding: 12px;
+            background-color: #0d6efd;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="upload-container">
+    <a href="{{ url_for('dashboard') }}" class="close-btn">&times;</a>
+    <h3>Upload Media</h3>
+    <p class="text-muted mb-4">Drag and drop files or click to browse.</p>
+
+    <form method="post" enctype="multipart/form-data" id="upload-form">
+        <div class="upload-area" id="upload-area">
+            <div class="icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h5>Drag & Drop files here</h5>
+            <p>or <span class="text-primary">browse</span> to upload</p>
+            <input type="file" name="files" multiple class="d-none" id="file-input">
+        </div>
+
+        <div class="file-list" id="file-list">
+            <!-- File items will be added here -->
+        </div>
+
+        <div id="file-details-form" class="mt-4">
+             <!-- Details form for each file will be added here -->
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Upload & Schedule All</button>
+    </form>
+</div>
+
+<script>
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-input');
+    const fileList = document.getElementById('file-list');
+    const fileDetailsForm = document.getElementById('file-details-form');
+    const uploadForm = document.getElementById('upload-form');
+    let fileCounter = 0;
+    let filesToUpload = [];
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('drag-over');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('drag-over');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+        for (const file of files) {
+            const fileId = `file-${fileCounter++}`;
+            filesToUpload.push({ id: fileId, file: file });
+            addFileToList(file, fileId);
+            addFileDetailsForm(file, fileId);
+        }
+    }
+
+    function addFileToList(file, fileId) {
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item';
+        fileItem.id = fileId;
+
+        fileItem.innerHTML = `
+            <div class="file-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="file-details">
+                <div class="file-name">${file.name}</div>
+                <div class="file-size">${(file.size / 1024).toFixed(2)} KB</div>
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+            <div class="actions">
+                <i class="fas fa-trash-alt delete-btn" onclick="removeFile('${fileId}')"></i>
+            </div>
+        `;
+        fileList.appendChild(fileItem);
+    }
+    
+    function addFileDetailsForm(file, fileId) {
+        const formId = `form-${fileId}`;
+        const detailsForm = document.createElement('div');
+        detailsForm.id = formId;
+        detailsForm.className = 'file-details-form-item mb-4 border rounded p-3';
+        
+        const fileIndex = fileCounter - 1;
+
+        detailsForm.innerHTML = `
+            <h5>${file.name}</h5>
+            <div class="mb-3">
+                <label class="form-label">Start Time</label>
+                <input type="datetime-local" name="start_time_${fileIndex}" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">End Time</label>
+                <input type="datetime-local" name="end_time_${fileIndex}" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Do you want OCR?</label>
+                <select name="ocr_${fileIndex}" class="form-select" onchange="toggleInterval(this, '${file.name}')">
+                    <option value="no" selected>No</option>
+                    <option value="yes">Yes</option>
+                </select>
+            </div>
+            <div class="interval-group mb-3" style="display: none;">
+                <label class="form-label">Page Interval (for PDF/PPT)</label>
+                <select name="interval_${fileIndex}" class="form-select">
+                    <option value="5">5 Seconds</option>
+                    <option value="10">10 Seconds</option>
+                    <option value="20">20 Seconds</option>
+                    <option value="30">30 Seconds</option>
+                    <option value="60">60 Seconds</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Select Screens</label>
+                <div class="screen-options">
+                    {% if selected_screen %}
+                        <label>
+                            <input type="checkbox" name="screens_${fileIndex}" value="{{ selected_screen }}" checked disabled> {{ selected_screen.capitalize() }}
+                        </label>
+                        <input type="hidden" name="screens_${fileIndex}" value="{{ selected_screen }}">
+                    {% else %}
+                        {% for screen_name, screen_ip in screens %}
+                            <label><input type="checkbox" name="screens_${fileIndex}" value="{{ screen_name }}"> {{ screen_name.capitalize() }}</label>
+                        {% endfor %}
+                        <label><input type="checkbox" name="screens_${fileIndex}" value="all"> All Screens</label>
+                    {% endif %}
+                </div>
+            </div>
+        `;
+        fileDetailsForm.appendChild(detailsForm);
+        toggleInterval(detailsForm.querySelector(`select[name='ocr_${fileIndex}']`), file.name);
+    }
+
+    function toggleInterval(selectElement, fileName) {
+        const intervalGroup = selectElement.closest('.file-details-form-item').querySelector('.interval-group');
+        const ocrEnabled = selectElement.value === 'yes';
+        const multiPageExtensions = ['.pdf', '.ppt', '.pptx', '.xls', '.xlsx', '.doc', '.docx'];
+        const isMultiPage = multiPageExtensions.some(ext => fileName.toLowerCase().endsWith(ext));
+
+        if (isMultiPage && !ocrEnabled) {
+            intervalGroup.style.display = 'block';
+        } else {
+            intervalGroup.style.display = 'none';
+        }
+    }
+
+    function removeFile(fileId) {
+        const fileItem = document.getElementById(fileId);
+        const formItem = document.getElementById(`form-${fileId}`);
+        if (fileItem) {
+            fileItem.remove();
+        }
+        if (formItem) {
+            formItem.remove();
+        }
+        filesToUpload = filesToUpload.filter(f => f.id !== fileId);
+    }
+
+    uploadForm.addEventListener('submit', function(e) {
+        const formData = new FormData(this);
+        const fileInputs = document.querySelectorAll('input[type="file"][name="files"]');
+        
+        // Create a new FormData to send
+        const newFormData = new FormData();
+
+        // Append other form data
+        for (let [key, value] of formData.entries()) {
+            if (!key.startsWith('file_')) { // a bit of a hack to avoid duplicating file data
+                 newFormData.append(key, value);
+            }
+        }
+
+        // Append files from our filesToUpload array
+        filesToUpload.forEach(fileData => {
+            newFormData.append('files', fileData.file, fileData.file.name);
+        });
+    });
+
+</script>
+
+</body>
+</html>

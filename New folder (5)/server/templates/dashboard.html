@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #1e3c72;
+      --sidebar-hover: #2a5298;
+      --green: #2ecc71;
+      --red: #e74c3c;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      min-height: 100vh;
+      min-width: 650px;
+      background: linear-gradient(152deg, #212529 0%, #2c3e50 100%);
+      background-color: var(--sidebar-bg);
+    }
+
+    .sidebar {
+      width: 240px;
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar h3 {
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      margin: 12px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: var(--sidebar-hover);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 35px 15px;
+      overflow-y: auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-container {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+    }
+
+    .logo-container img {
+      height: 115px;
+      width: auto;
+    }
+
+    .main-content h1 {
+      position: relative;
+      top: 8px;
+      color: #ecf0f5;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 5px 20px;
+      color: black;
+      font-size: 18px;
+      font-family: sans-serif;
+    }
+
+    .main-screen-box {
+      top: 40px;
+      position: relative;
+      height: 100vh;
+      max-height: calc(100vh - 150px);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background-color: #e9eff5;
+      padding: 20px;
+      border-radius: 10px;
+      margin-right: 15px;
+      overflow-y: auto;
+    }
+
+    .location-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    .screen-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .screen-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen-box {
+      display: flex;
+      align-items: center;
+      border-radius: 12px;
+      color: #2c3e50;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+      overflow: hidden;
+      background-color: white;
+      position: relative;
+    }
+
+    .screen-box:hover {
+      transform: scale(1.03);
+    }
+
+    .screen-left {
+      width: 100px;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      flex-shrink: 0;
+      transform: perspective(400px) rotateY(-5deg);
+      box-shadow:
+        inset -3px -3px 8px rgba(255, 255, 255, 0.3),
+        inset 3px 3px 8px rgba(0, 0, 0, 0.2),
+        5px 5px 15px rgba(0, 0, 0, 0.3);
+      border-right: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .screen-right {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen-right.has-media {
+      align-items: flex-start;
+      justify-content: flex-start;
+      position: relative;
+      top: -15px;
+    }
+
+    .screen-file {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    }
+
+    .screen-file:hover {
+        color: #2a5298;
+        text-decoration: underline;
+    }
+
+    .file-actions {
+        position: absolute;
+        display: none;
+        margin-top: 5px;
+        display: flexbox;
+        bottom: 3px;
+        background-color: bisque;
+        padding: 0.5px;
+        z-index: 2000;
+    }
+
+
+    .screen-ip {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .screen-state {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 5px;
+      vertical-align: middle;
+      box-shadow: inset -1px -1px 2px rgba(0,0,0,0.3),
+                  inset 1px 1px 2px rgba(255,255,255,0.6),
+                  0 0 6px rgba(0,0,0,0.1);
+    }
+
+    .on-dot {
+      background-color: #2ecc71;
+      background-image: radial-gradient(circle at 30% 30%, #b2f7c1, #2ecc71 60%);
+    }
+
+    .off-dot {
+      background-color: #e74c3c;
+      background-image: radial-gradient(circle at 30% 30%, #f8b3aa, #e74c3c 60%);
+    }
+
+    .dropdown-sidebar {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      cursor: pointer;
+      display: block;
+      padding: 10px 15px;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .dropdown-toggle:hover {
+      background-color: var(--sidebar-hover);
+    }
+
+    .dropdown-menu {
+      display: none;
+      flex-direction: column;
+      margin-top: 0;
+      margin-left: 30px;
+    }
+
+    .dropdown-menu a {
+      font-size: 15px;
+      color: rgb(0, 0, 0);
+      padding: 8px 15px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: #2d5fad;
+    }
+
+    .dropdown-sidebar:hover .dropdown-menu {
+      display: flex;
+    }
+
+
+    .upload-icon {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      color: white;
+      padding: 6px 10px;
+      font-size: 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: transform 0.2s ease;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+
+    .upload-icon:hover {
+      transform: scale(1.1);
+      text-decoration: none;
+    }
+
+    .screen-file {
+      font-size: 11px;
+      font-weight: 500;
+      color: #2c3e50;
+      max-width: 250px;
+      white-space: normal;
+      word-wrap: break-word;
+      line-height: 2;
+    }
+
+    .screen-time {
+      position: absolute;
+      bottom: 5px;
+      right: 7px;
+      font-size: 12px;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    .bg-0  { background-color: #f6d365; }
+    .bg-1  { background-color: #fda085; }
+    .bg-2  { background-color: #a1c4fd; }
+    .bg-3  { background-color: #c2e9fb; }
+    .bg-4  { background-color: #d4fc79; }
+    .bg-5  { background-color: #96e6a1; }
+
+    .shade-0  { background-color: #c49f36; }
+    .shade-1  { background-color: #e07b50; }
+    .shade-2  { background-color: #6782c4; }
+    .shade-3  { background-color: #83c8e2; }
+    .shade-4  { background-color: #9fcb44; }
+    .shade-5  { background-color: #63ad6b; }
+
+    .location-box {
+      background: linear-gradient(
+          235deg,
+          hsl(255 50% 10% / 0.8),
+          hsl(255 50% 10% / 0) 33%
+        ),
+        linear-gradient(
+          45deg,
+          hsl(222 50% 10% / 0.8),
+          hsl(222 50% 10% / 0) 33%
+        ),
+        linear-gradient(hsl(220deg 25% 4.8% / 0.66));
+      backdrop-filter: blur(12px);
+      border: 1px solid hsl(222, 12%, 20%);
+      border-radius: 22px;
+      box-shadow: hsl(222 50% 2%) 0px 10px 16px -8px,
+                  hsl(222 50% 4%) 0px 20px 36px -14px;
+
+      padding: 60px 0;
+      text-align: center;
+      font-size: 86px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5),
+                  0 0 20px rgba(255, 255, 255, 0.4);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .location-box:hover {
+      transform: scale(1.05) rotateY(5deg);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+      }
+    }
+
+    #top-bar-icon.on-dot {
+      animation: pulse 2s infinite;
+    }
+
+
+    @media (max-width: 1120px) {
+      .screen-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+     .location-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 802px) {
+      .screen-grid {
+        grid-template-columns: repeat(1, 1fr);
+      }
+
+      .location-grid {
+        grid-template-columns: repeat(1, 1fr);
+      }
+
+      .main-screen-box {
+        top: 54px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3><i class="fas fa-user me-2"></i> Admin</h3>
+    <a href="/upload"><i class="fas fa-upload me-2"></i> Upload Content</a>
+    <a href="/history"><i class="fas fa-folder-open me-2"></i> View History</a>
+    <div class="dropdown-sidebar">
+      <a href="#" class="dropdown-toggle"><i class="fas fa-cogs me-2"></i> Manage Screens</a>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('add_screen') }}">➕ Add Screen</a>
+        <a href="{{ url_for('remove_screen') }}">🗑️ Remove Screen</a>
+        <a href="{{ url_for('edit_screen') }}">✏️ Edit Screen</a>
+      </div>
+    </div>
+    <div class="dropdown-sidebar">
+      <a href="#" class="dropdown-toggle"><i class="fas fa-map-marker-alt me-2"></i> Manage Locations</a>
+      <div class="dropdown-menu">
+        <a href="{{ url_for('remove_location') }}">🗑️ Remove Location</a>
+        <a href="{{ url_for('edit_location') }}">✏️ Edit Location</a>
+      </div>
+    </div> 
+
+    <a href="{{ url_for('logout') }}"><i class="fas fa-right-from-bracket"></i> Logout</a>
+</div>
+
+<div class="main-content">
+  <div class="logo-container">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Team Pro Logo">
+  </div>
+
+  <h1>Dashboard</h1>
+
+  <div class="main-screen-box">
+    <div class="top-bar">
+      <div id="top-bar-title" style="display: flex; align-items: center; gap: 8px;">
+        <span id="top-bar-icon" class="status-dot on-dot" style="display: none;"></span>
+        <strong id="top-bar-text">📍 Screen Locations</strong>
+      </div>
+
+      <div style="font-size: medium; font-weight: 600;">{{ now.strftime("%A, %d %B %Y") }}</div>
+    </div>
+
+    <!-- Location Grid -->
+      <div class="location-grid" id="location-grid">
+
+        <!-- ✅ Actual location boxes -->
+        {% for loc in locations %}
+          <div class="location-box" onclick="showScreens('{{ loc }}')">
+            {{ loc }}
+          </div>
+        {% endfor %}
+
+        <!-- ✅ Always visible Add Location button -->
+        <div class="location-box" onclick="openAddLocationForm()" style="font-size: 100px; line-height: 1;">
+          +
+        </div>
+      </div>
+
+    <!-- Cross Button -->
+    <div id="close-screen-view" style="display:none; position: absolute; top: 3px; right: 3px; font-size: 12px; cursor: pointer;" onclick="showLocations()">
+      <i class="fas fa-times-circle fa-2x text-danger"></i>
+    </div>
+
+    <!-- Screen Grid -->
+    <div class="screen-grid">
+      {% for screen in screens %}
+      <div class="screen-box bg-{{ loop.index0 % 6 }}" id="screen-{{ screen.id }}">
+        <div class="screen-left shade-{{ loop.index0 % 6 }}">{{ screen.id }}</div>
+        <div class="screen-right {% if screen.start_time and screen.end_time %}has-media{% endif %}">
+          <div class="screen-ip">IP: {{ screen.ip }}</div>
+          <div class="screen-state">
+            Status: <strong id="status-text-{{ screen.id }}">Loading...</strong>
+            <span class="status-dot unknown-dot" id="status-dot-{{ screen.id }}"></span>
+          </div>
+          <div class="screen-file" id="file-{{ screen.id }}" onclick="toggleFileActions('{{ screen.id }}')">
+              {{ screen.filename }}
+              <div class="file-actions" id="file-actions-{{ screen.id }}" style="display: none; margin-top: 5px;">
+                  <a href="/preview/{{ screen.filename }}" target="_blank" class="btn btn-sm btn-primary me-2">
+                      <i class="fas fa-eye"></i> Preview
+                  </a>
+                  <a href="/download/{{ screen.filename }}" class="btn btn-sm btn-success">
+                      <i class="fas fa-download"></i> Download
+                  </a>
+              </div>
+          </div>
+
+        </div>
+        <a class="upload-icon shade-{{ loop.index0 % 6 }}" href="{{ url_for('upload', screen=screen.id|lower) }}" title="Upload">
+          <i class="fas fa-upload"></i>
+        </a>
+        {% if screen.start_time and screen.end_time %}
+          <div class="screen-time" id="time-{{ screen.id }}">{{ screen.start_time }} → {{ screen.end_time }}</div>        
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Add Location Modal -->
+<div id="addLocationModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgb(255 255 255 / 6%); z-index:9999; align-items:center; justify-content:center;">
+  <div style="
+    background: #2c3e50;
+    backdrop-filter: blur(20px);
+    border-radius: 18px;
+    padding: 30px 25px;
+    width: 350px;
+    color: #fff;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    font-family: 'Segoe UI', sans-serif;
+    position: relative;
+  ">
+    <h4 class="mb-3 text-center" style="color: #fff;">➕ Add New Location</h4>
+    
+    <input
+      id="newLocationName"
+      type="text"
+      class="form-control mb-3"
+      placeholder="Enter location name (e.g. L06)"
+      style="
+        background-color: rgb(255 255 255 / 94%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        color: #fff;
+      "
+    />
+
+    <button
+      class="btn btn-primary w-100 mb-2"
+      onclick="submitLocation()"
+      style="
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        border: none;
+        font-weight: 500;
+        padding: 10px;
+        color: #fff;
+      "
+    >
+      Add Location
+    </button>
+
+    <button
+      class="btn btn-outline-light w-100"
+      onclick="closeAddLocationForm()"
+    >
+      Cancel
+    </button>
+  </div>
+</div>
+
+
+<script>
+function updateMediaStatus() {
+  fetch("/screen_status")
+    .then(response => response.json())
+    .then(data => {
+      data.screens.forEach(screen => {
+        const screenBox = document.querySelector(`#screen-${screen.id}`);
+        if (!screenBox) return; // ✅ Skip if not found
+
+        const statusBox = screenBox.querySelector(".status-dot");
+        const statusText = screenBox.querySelector(".screen-state strong");
+
+        if (statusBox && statusText) {
+          if (screen.status === "on") {
+            statusBox.classList.remove("off-dot");
+            statusBox.classList.add("on-dot");
+            statusText.innerText = "On";
+          } else {
+            statusBox.classList.remove("on-dot");
+            statusBox.classList.add("off-dot");
+            statusText.innerText = "Off";
+          }
+        }
+
+        const timeBox = document.getElementById(`time-${screen.id}`);
+        if (timeBox) {
+          timeBox.innerText = screen.start_time && screen.end_time
+            ? `${screen.start_time} → ${screen.end_time}` : "";
+        }
+
+        const fileBox = document.getElementById(`file-${screen.id}`);
+        if (fileBox) {
+          fileBox.innerHTML = `
+            ${screen.filename || ""}
+            <div class="file-actions" id="file-actions-${screen.id}" style="display: none; margin-top: 5px;">
+              <a href="/preview/${screen.filename}" target="_blank" class="btn btn-sm btn-primary me-2">
+                <i class="fas fa-eye"></i> Preview
+              </a>
+              <a href="/download/${screen.filename}" class="btn btn-sm btn-success">
+                <i class="fas fa-download"></i> Download
+              </a>
+            </div>
+          `;
+
+        }
+      });
+    });
+}
+
+setInterval(updateMediaStatus, 5000);
+window.onload = updateMediaStatus;
+
+function showScreens(loc) {
+  document.getElementById("location-grid").style.display = "none";
+  document.querySelector(".screen-grid").style.display = "grid";
+  document.getElementById("close-screen-view").style.display = "block";
+  document.getElementById("top-bar-icon").style.display = "inline-block";
+  document.getElementById("top-bar-text").innerText = `Monitor Screen Status on ${loc}`;
+
+  fetch(`/screens_by_location/${loc}`)  // <-- FIXED
+    .then(response => response.json())
+    .then(data => {
+      const screenGrid = document.querySelector(".screen-grid");
+      screenGrid.innerHTML = ""; // Clear existing
+
+      if (data.screens.length === 0) {
+        screenGrid.innerHTML = `<div class="text-muted text-center">No screens found in ${loc}</div>`;
+        return;
+      }
+
+      data.screens.forEach((screen, index) => {
+        const screenBox = document.createElement("div");
+        screenBox.className = `screen-box bg-${index % 6}`;
+        screenBox.id = `screen-${screen.id}`;
+
+        const left = `
+          <div class="screen-left shade-${index % 6}">${screen.id}</div>
+        `;
+
+        const right = `
+            <div class="screen-right ${screen.filename ? 'has-media' : ''}">
+                <div class="screen-ip">IP: ${screen.ip}</div>
+                <div class="screen-state">
+                    Status: <strong id="status-text-${screen.id}">Loading...</strong>
+                    <span class="status-dot unknown-dot" id="status-dot-${screen.id}"></span>
+                </div>
+                <div class="screen-file" id="file-${screen.id}" onclick="toggleFileActions('${screen.id}')">
+                    ${screen.filename || ''}
+                    <div class="file-actions" id="file-actions-${screen.id}" style="display: none; margin-top: 5px;">
+                        <a href="/preview/${screen.filename}" target="_blank" class="btn btn-sm btn-primary me-2">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                        <a href="/download/${screen.filename}" class="btn btn-sm btn-success">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                </div>
+                <div class="screen-time" id="time-${screen.id}">${screen.start_time && screen.end_time ? `${screen.start_time} → ${screen.end_time}` : ''}</div>
+            </div>
+        `;
+
+
+        const uploadBtn = `
+          <a class="upload-icon shade-${index % 6}" href="/upload?screen=${screen.id.toLowerCase()}" title="Upload">
+            <i class="fas fa-upload"></i>
+          </a>
+        `;
+
+        const time = screen.start_time && screen.end_time
+          ? `<div class="screen-time" id="time-${screen.id}">${screen.start_time} → ${screen.end_time}</div>`
+          : '';
+
+        screenBox.innerHTML = left + right + uploadBtn + time;
+        screenGrid.appendChild(screenBox);
+      });
+
+      updateMediaStatus(); // To load status + media data
+    })
+    .catch(error => {
+      console.error("Failed to load screens:", error);
+    });
+    
+
+}
+
+function showLocations() {
+  document.getElementById("location-grid").style.display = "grid";
+  document.querySelector(".screen-grid").style.display = "none";
+  document.getElementById("close-screen-view").style.display = "none";
+  document.getElementById("top-bar-icon").style.display = "none";
+  document.getElementById("top-bar-text").innerText = "📍 Screen Locations";
+}
+
+function openAddLocationForm() {
+  document.getElementById("addLocationModal").style.display = "flex";
+}
+
+function closeAddLocationForm() {
+  document.getElementById("addLocationModal").style.display = "none";
+  document.getElementById("newLocationName").value = "";
+}
+
+function submitLocation() {
+  const name = document.getElementById("newLocationName").value.trim();
+  if (!name) {
+    alert("Please enter a valid location name.");
+    return;
+  }
+
+  fetch('/add_location', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ location: name })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      // Reload to see new location
+      location.reload();
+    } else {
+      alert(data.message || "Failed to add location.");
+    }
+  })
+  .catch(err => {
+    console.error("Error:", err);
+    alert("Something went wrong.");
+  });
+}
+
+function toggleFileActions(screenId) {
+    const actionBox = document.getElementById(`file-actions-${screenId}`);
+    if (!actionBox) return; // Add this null check
+    
+    if (actionBox.style.display === 'block') {
+        actionBox.style.display = 'none';
+    } else {
+        // Hide all other action boxes first
+        document.querySelectorAll('.file-actions').forEach(box => {
+            if (box && box.style) box.style.display = 'none'; // Additional safety check
+        });
+        actionBox.style.display = 'block';
+    }
+}
+// Close action boxes when clicking elsewhere
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.screen-file')) {
+        document.querySelectorAll('.file-actions').forEach(box => {
+            box.style.display = 'none';
+        });
+    }
+});
+
+</script>
+</body>
+</html>

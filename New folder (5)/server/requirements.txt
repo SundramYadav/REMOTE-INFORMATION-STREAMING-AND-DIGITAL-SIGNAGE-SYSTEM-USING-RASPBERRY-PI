@@ -1,0 +1,7 @@
+Flask
+Flask-Cors
+Werkzeug
+requests
+PyMuPDF
+python-docx
+Pillow

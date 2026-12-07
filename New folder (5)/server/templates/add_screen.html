@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>➕ Add New Screen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #495057, #000);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 40px 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .form-select option{
+        color: black;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #ddd;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      box-shadow: none;
+      outline: 2px solid #ffffffaa;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      border: none;
+      font-weight: 500;
+      padding: 10px;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 114, 255, 0.4);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      /* font-size: 28px; */
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #000;
+    }
+
+    @media (max-width: 576px) {
+      .form-container {
+        padding: 25px;
+      }
+
+      .close-btn {
+        top: 10px;
+        right: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container position-relative">
+    <a href="{{ url_for('dashboard') }}" class="close-btn">&times;</a>
+
+    <h2>➕ Add New Screen</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-info text-white bg-info bg-opacity-25 border border-info text-center">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Select Location</label>
+        <select name="location" class="form-select" required>
+          <option disabled selected value="">-- Choose a Location --</option>
+          {% for loc in locations %}
+            <option value="{{ loc }}">{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Screen Name</label>
+        <input type="text" name="screen_name" class="form-control" placeholder="e.g., Lobby Screen" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Device IP Address</label>
+        <input type="text" name="screen_ip" class="form-control" placeholder="e.g., 192.168.0.102" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">✅ Save Screen</button>
+    </form>
+  </div>
+
+</body>
+</html>
